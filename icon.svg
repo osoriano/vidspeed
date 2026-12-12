@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Rounded red "screen" background -->
+  <rect x="2" y="12" width="60" height="40" rx="12" ry="12" fill="#E62117"/>
+  <!-- Fast-forward symbol, shifted right 2.5 units so its visual weight is centered -->
+  <path d="M20.5 22 L34.5 32 L20.5 42 Z M34.5 22 L48.5 32 L34.5 42 Z"
+        fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+</svg>
