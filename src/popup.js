@@ -14,10 +14,12 @@ async function getInitialSpeed() {
 }
 
 function saveSpeed() {
-  browser.storage.local.set({ [STORAGE_KEY]: sliderElement.value }).catch((error) => {
-    console.error(`failed to save speed to storage: ${error}`);
-    console.error(error);
-  });
+  browser.storage.local
+    .set({ [STORAGE_KEY]: sliderElement.value })
+    .catch((error) => {
+      console.error(`failed to save speed to storage: ${error}`);
+      console.error(error);
+    });
 }
 
 function setSpeed(speed) {
