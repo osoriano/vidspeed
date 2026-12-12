@@ -17,6 +17,7 @@
       }
     }
   },
+  "permissions": ["storage"],
   "action": {
     "default_icon": "icon.svg",
     "default_popup": "src/popup.html",
