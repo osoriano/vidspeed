@@ -1,9 +1,13 @@
 const STORAGE_KEY = "speed";
+const LOADED_METADATA_EVENT = "loadedmetadata";
+
+let currentSpeed = null;
 
 async function main() {
   try {
     await setInitialSpeed();
     handleSpeedUpdates();
+    handleVideoEvents();
   } catch (err) {
     console.error(`[vidspeed] failed to run: ${err}`);
     console.error(err);
@@ -14,8 +18,9 @@ async function setInitialSpeed() {
   const { [STORAGE_KEY]: initialSpeed } =
     await browser.storage.local.get(STORAGE_KEY);
   if (initialSpeed) {
-    console.log(`[vidspeed] initial speed: ${initialSpeed}`);
-    setSpeed(initialSpeed);
+    currentSpeed = initialSpeed;
+    console.log(`[vidspeed] initial speed: ${currentSpeed}`);
+    setSpeed();
   } else {
     console.log(`[vidspeed] initial speed not set`);
   }
@@ -28,17 +33,38 @@ function handleSpeedUpdates() {
       console.log(changes);
       return;
     }
-    const updatedSpeed = changes[STORAGE_KEY].newValue;
-    console.log(`[vidspeed] updated speed: ${updatedSpeed}`);
-    setSpeed(updatedSpeed);
+    currentSpeed = changes[STORAGE_KEY].newValue;
+    console.log(`[vidspeed] updated speed: ${currentSpeed}`);
+    setSpeed();
   });
 }
 
-function setSpeed(speed) {
-  document.querySelectorAll("video").forEach((videoElement) => {
-    videoElement.playbackRate = speed;
-    videoElement.defaultPlaybackRate = speed;
-  });
+function handleVideoEvents() {
+  document.addEventListener(
+    LOADED_METADATA_EVENT,
+    (ev) => {
+      if (ev.target instanceof HTMLVideoElement) {
+        console.log(
+          `[vidspeed] ${LOADED_METADATA_EVENT}: set speed ${currentSpeed}`,
+        );
+        setSingleSpeed(ev.target);
+      }
+    },
+    true,
+  );
+}
+
+function setSpeed() {
+  document.querySelectorAll("video").forEach(setSingleSpeed);
+}
+
+function setSingleSpeed(videoElement) {
+  if (currentSpeed == null) {
+    console.log("[vidspeed] skip speed update due to speed not set");
+    return;
+  }
+  videoElement.playbackRate = currentSpeed;
+  videoElement.defaultPlaybackRate = currentSpeed;
 }
 
 main();
