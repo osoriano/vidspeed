@@ -18,6 +18,13 @@
     }
   },
   "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content.js"],
+      "all_frames": true
+    }
+  ],
   "action": {
     "default_icon": "icon.svg",
     "default_popup": "src/popup.html",
