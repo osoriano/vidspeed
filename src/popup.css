@@ -1,0 +1,97 @@
+:root {
+  --bg: #ffffff;
+  --fg: #0f0f0f;
+  --muted: #606060;
+  --button-bg: #f2f2f2;
+  --button-hover-bg: #e5e5e5;
+  --accent: #0f0f0f;
+  --accent-fg: #ffffff;
+  --focus: #065fd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #212121;
+    --fg: #f1f1f1;
+    --muted: #aaaaaa;
+    --button-bg: #3a3a3a;
+    --button-hover-bg: #4a4a4a;
+    --accent: #f1f1f1;
+    --accent-fg: #0f0f0f;
+    --focus: #3ea6ff;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  width: 260px;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+
+#vidspeed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#vidspeed-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+#vidspeed-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+#vidspeed-value {
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#vidspeed-slider {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#vidspeed-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.vidspeed-presets-button {
+  padding: 8px 0;
+  border: none;
+  border-radius: 18px;
+  background: var(--button-bg);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vidspeed-presets-button:hover {
+  background: var(--button-hover-bg);
+}
+
+.vidspeed-presets-button.vidspeed-presets-button-active {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
