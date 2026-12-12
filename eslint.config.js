@@ -4,10 +4,10 @@ import checkFile from "eslint-plugin-check-file";
 import importPlugin from "eslint-plugin-import";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
+import tseslint from "typescript-eslint";
 
-// eslint-disable-next-line no-restricted-syntax
 export default defineConfig([
-  globalIgnores(["node_modules"]),
+  globalIgnores(["dist"]),
   {
     settings: {
       "import/resolver": {
@@ -15,13 +15,23 @@ export default defineConfig([
         node: true,
       },
     },
-    extends: [js.configs.recommended, importPlugin.flatConfigs.recommended],
-    files: ["**/*.js"],
+    extends: [
+      js.configs.recommended,
+      ...tseslint.configs.strictTypeChecked,
+      ...tseslint.configs.stylisticTypeChecked,
+      importPlugin.flatConfigs.recommended,
+      importPlugin.flatConfigs.typescript,
+    ],
+    files: ["**/*.ts"],
     languageOptions: {
       ecmaVersion: "latest",
       globals: {
         ...globals.browser,
         ...globals.webextensions,
+      },
+      parserOptions: {
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
+        tsconfigRootDir: import.meta.dirname,
       },
     },
     plugins: {
@@ -35,6 +45,7 @@ export default defineConfig([
           message: "Please use named exports instead.",
         },
       ],
+      "@typescript-eslint/explicit-function-return-type": "error",
       "import/exports-last": "error",
       "import/extensions": [
         "error",
@@ -42,11 +53,24 @@ export default defineConfig([
         { checkTypeImports: true },
       ],
       "object-shorthand": "error",
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [".", "..", "./*", "../*"],
+              message:
+                "Relative imports (including type imports) are not allowed. Use path aliases instead.",
+              allowTypeImports: false, // Explicitly catches `import type`
+            },
+          ],
+        },
+      ],
       "check-file/no-index": "error",
       "check-file/filename-naming-convention": [
         "error",
         {
-          "**/*.js": "CAMEL_CASE",
+          "**/*.ts": "CAMEL_CASE",
         },
         {
           ignoreMiddleExtensions: true,
