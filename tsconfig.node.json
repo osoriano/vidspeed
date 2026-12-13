@@ -29,5 +29,9 @@
       "src/*": ["./src/*"]
     }
   },
-  "include": ["vite.content.config.ts", "vite.popup.config.ts"]
+  "include": [
+    "vite.content.config.ts",
+    "vite.popup.config.ts",
+    "vitest.config.ts"
+  ]
 }
