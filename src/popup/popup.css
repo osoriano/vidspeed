@@ -91,6 +91,31 @@ body {
   color: var(--accent-fg);
 }
 
+#vidspeed-site {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--button-bg);
+}
+
+#vidspeed-site-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+#vidspeed-site-toggle {
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#vidspeed-site-hostname {
+  word-break: break-all;
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;

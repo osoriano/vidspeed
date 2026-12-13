@@ -1,26 +1,42 @@
 /**
  * Syncs the playback rate based on:
  * - Storage updates from the popup
- * - Rules from normalSpeedContent.ts (e.g. if the video is music)
+ * - Rules from normalSpeedContent.ts (e.g. configured hostnames
+ *   or music detection)
  */
 import { isNormalSpeedVideo } from "src/content/normalSpeedContent.ts";
-import { addSpeedStorageListener, getStoredSpeed } from "src/shared/storage.ts";
+import {
+  addNormalSpeedHostnamesStorageListener,
+  addSpeedStorageListener,
+  getStoredNormalSpeedHostnames,
+  getStoredSpeed,
+} from "src/shared/storage.ts";
 
 const LOADED_METADATA_EVENT = "loadedmetadata";
 const NAVIGATE_FINISH_EVENT = "yt-navigate-finish";
 
 let currentSpeed: string | undefined = undefined;
+let normalSpeedHostnames: Set<string> = new Set<string>();
 
 async function main(): Promise<void> {
   try {
+    await setInitialNormalSpeedHostnames();
     await setInitialSpeed();
     handleSpeedStorageUpdates();
+    handleNormalSpeedHostnamesStorageUpdates();
     handleVideoLoadedMetadataEvent();
     handleYouTubeNavigateEvent();
   } catch (err) {
     console.error(`[vidspeed] failed to run: ${String(err)}`);
     console.error(err);
   }
+}
+
+async function setInitialNormalSpeedHostnames(): Promise<void> {
+  normalSpeedHostnames = await getStoredNormalSpeedHostnames();
+  console.log(
+    `[vidspeed] initial normal speed hostnames: ${Array.from(normalSpeedHostnames).join(", ")}`,
+  );
 }
 
 async function setInitialSpeed(): Promise<void> {
@@ -32,6 +48,16 @@ async function setInitialSpeed(): Promise<void> {
   } else {
     console.log(`[vidspeed] initial speed not set`);
   }
+}
+
+function handleNormalSpeedHostnamesStorageUpdates(): void {
+  addNormalSpeedHostnamesStorageListener((newNormalSpeedHostnames) => {
+    normalSpeedHostnames = newNormalSpeedHostnames;
+    console.log(
+      `[vidspeed] updated normal speed hostnames: ${Array.from(normalSpeedHostnames).join(", ")}`,
+    );
+    setVideoSpeed();
+  });
 }
 
 function handleSpeedStorageUpdates(): void {
@@ -79,7 +105,7 @@ function setSingleVideoSpeed(videoElement: HTMLVideoElement): void {
     console.log("[vidspeed] skip speed update due to speed not set");
     return;
   }
-  if (isNormalSpeedVideo(videoElement)) {
+  if (isNormalSpeedVideo(videoElement, normalSpeedHostnames)) {
     console.log("[vidspeed] video determined to play at normal speed");
     videoElement.playbackRate = 1.0;
     videoElement.defaultPlaybackRate = 1.0;

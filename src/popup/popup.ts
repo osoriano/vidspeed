@@ -1,13 +1,26 @@
 /**
- * Manages the popup interaction. Saves the speed to storage,
- * which can then be read by the content script.
+ * Manages the popup interaction. Saves the speed and the normal speed
+ * hostnames to storage, which can then be read by the content script.
  */
-import { getStoredSpeed, storeSpeed } from "src/shared/storage.ts";
+import {
+  getStoredNormalSpeedHostnames,
+  getStoredSpeed,
+  storeNormalSpeedHostnames,
+  storeSpeed,
+} from "src/shared/storage.ts";
 
 const sliderElement = getTypedElementById("vidspeed-slider", HTMLInputElement);
 const valueElement = getTypedElementById("vidspeed-value", HTMLOutputElement);
 const presetButtons = document.querySelectorAll<HTMLButtonElement>(
   ".vidspeed-presets-button",
+);
+const siteToggle = getTypedElementById(
+  "vidspeed-site-toggle",
+  HTMLInputElement,
+);
+const siteHostnameElement = getTypedElementById(
+  "vidspeed-site-hostname",
+  HTMLElement,
 );
 
 async function main(): Promise<void> {
@@ -15,6 +28,7 @@ async function main(): Promise<void> {
     await initializeSpeedFromStorage();
     handleSliderInput();
     handleButtonClicks();
+    await initializeSiteToggle();
   } catch (err) {
     console.error(`failed to run: ${String(err)}`);
     console.error(err);
@@ -73,6 +87,54 @@ function saveSpeedtoStorage(): void {
   storeSpeed(sliderElement.value).catch((err: unknown) => {
     console.error(`failed to save speed to storage: ${String(err)}`);
     console.error(err);
+  });
+}
+
+async function initializeSiteToggle(): Promise<void> {
+  const [activeTab] = await browser.tabs.query({
+    active: true,
+    currentWindow: true,
+  });
+
+  if (activeTab == null) {
+    console.error("active tab was empty");
+    return;
+  }
+
+  const { url: siteUrlString } = activeTab;
+  if (siteUrlString == null) {
+    console.error("site url was empty");
+    return;
+  }
+
+  const siteUrl = new URL(siteUrlString);
+  const { hostname: siteHostname } = siteUrl;
+
+  const normalSpeedHostnames = await getStoredNormalSpeedHostnames();
+  const isNormalSpeedSite = normalSpeedHostnames.has(siteHostname);
+
+  console.log(
+    `initialized site hostname: ${siteHostname}, normal speed: ${String(isNormalSpeedSite)}`,
+  );
+
+  siteHostnameElement.textContent = siteHostname;
+  siteToggle.checked = isNormalSpeedSite;
+
+  siteToggle.addEventListener("change", () => {
+    console.log(
+      `site toggle for ${siteHostname}: ${String(siteToggle.checked)}`,
+    );
+    if (siteToggle.checked) {
+      normalSpeedHostnames.add(siteHostname);
+    } else {
+      normalSpeedHostnames.delete(siteHostname);
+    }
+    storeNormalSpeedHostnames(normalSpeedHostnames).catch((err: unknown) => {
+      console.error(
+        `failed to save site ${siteHostname} to storage: ${String(err)}`,
+      );
+      console.error(err);
+    });
   });
 }
 
