@@ -1,6 +1,6 @@
 import { assert, describe, test } from "vitest";
 
-import { formatBadgeSpeed } from "src/popup/badge.ts";
+import { formatBadgeSpeed } from "src/shared/badge.ts";
 
 describe("formatBadgeSpeed", () => {
   test("adds an x when it fits", () => {
