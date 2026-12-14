@@ -27,7 +27,7 @@ export default defineConfig({
       entry: projectPath("./src/content/content.ts"),
       // Content scripts can't be ES modules, so bundle into a single IIFE
       formats: ["iife"],
-      name: "vidspeed",
+      name: "vidspeedContent",
       fileName: () => "content.js",
     },
   },
