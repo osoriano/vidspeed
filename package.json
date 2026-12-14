@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "tsc -b && vite build --config vite.popup.config.ts && vite build --config vite.content.config.ts && web-ext build",
+    "build": "tsc -b && vite build --config vite.popup.config.ts && vite build --config vite.content.config.ts && vite build --config vite.background.config.ts && web-ext build",
     "format": "prettier . --write --plugin prettier-plugin-organize-imports",
     "lint": "eslint . && tsc -b && prettier . --check --plugin prettier-plugin-organize-imports && npm run build && web-ext lint",
     "test": "vitest run --coverage"

@@ -3,7 +3,7 @@
  * hostnames to storage, which can then be read by the content script.
  * Also shows the speed on the toolbar badge.
  */
-import { setSpeedBadge } from "src/popup/badge.ts";
+import { setSpeedBadge } from "src/shared/badge.ts";
 import {
   getStoredNormalSpeedHostnames,
   getStoredSpeed,
