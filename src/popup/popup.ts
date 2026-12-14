@@ -1,7 +1,9 @@
 /**
  * Manages the popup interaction. Saves the speed and the normal speed
  * hostnames to storage, which can then be read by the content script.
+ * Also shows the speed on the toolbar badge.
  */
+import { setSpeedBadge } from "src/popup/badge.ts";
 import {
   getStoredNormalSpeedHostnames,
   getStoredSpeed,
@@ -40,6 +42,7 @@ async function initializeSpeedFromStorage(): Promise<void> {
   if (initialSpeed != null) {
     console.log(`initial speed: ${initialSpeed}`);
     updateViewForSpeed(initialSpeed);
+    updateSpeedBadge();
   } else {
     console.log("no initial speed found");
     updateViewForSpeed(sliderElement.value);
@@ -86,6 +89,14 @@ function updateViewForSpeed(speed: string): void {
 function saveSpeedtoStorage(): void {
   storeSpeed(sliderElement.value).catch((err: unknown) => {
     console.error(`failed to save speed to storage: ${String(err)}`);
+    console.error(err);
+  });
+  updateSpeedBadge();
+}
+
+function updateSpeedBadge(): void {
+  setSpeedBadge(sliderElement.value).catch((err: unknown) => {
+    console.error(`failed to update the badge: ${String(err)}`);
     console.error(err);
   });
 }
