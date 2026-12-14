@@ -17,6 +17,7 @@ COPY \
   tsconfig.app.json \
   tsconfig.json \
   tsconfig.node.json \
+  vite.background.config.ts \
   vite.content.config.ts \
   vite.popup.config.ts \
   vitest.config.ts \
