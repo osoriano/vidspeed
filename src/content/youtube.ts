@@ -5,12 +5,19 @@
  * wrappedJSObject to reach YouTube's own player data. These are undocumented
  * YouTube internals, so every field is treated as optional and missing data
  * is treated as "unknown".
+ *
+ * Note that the wrappedJSObject returns data from the page's realm,
+ * so there are restrictions on how it can be used.
  */
 
 const WATCH_HOSTNAME = "www.youtube.com";
 const WATCH_PATHNAME = "/watch";
 const MAIN_PLAYER_ID = "movie_player";
 const MUSIC_CATEGORY = "Music";
+const MUSIC_KEYWORDS = new Set([
+  MUSIC_CATEGORY.toLowerCase(),
+  "video game music",
+]);
 const ASMR_CATEGORY = "asmr";
 
 /**
@@ -51,7 +58,7 @@ interface YouTubeVideoMetadata {
   videoId: string;
   title: string | null;
   description: string | null;
-  keywords: string[] | null;
+  keywords: Set<string> | null;
   author: string | null;
   category: string | null;
 }
@@ -75,14 +82,18 @@ function isYouTubeNormalSpeedVideo(videoElement: HTMLVideoElement): boolean {
     return false;
   }
   logVideoMetadata(metadata);
-  if (metadata.category === MUSIC_CATEGORY) {
+  if (
+    metadata.category === MUSIC_CATEGORY ||
+    containsMusicKeywords(metadata.keywords)
+  ) {
     console.log("[vidspeed] using normal playback for music");
     return true;
   }
 
   if (
     metadata.author?.toLowerCase().includes(ASMR_CATEGORY) ||
-    metadata.title?.toLowerCase().includes(ASMR_CATEGORY)
+    metadata.title?.toLowerCase().includes(ASMR_CATEGORY) ||
+    metadata.keywords?.has(ASMR_CATEGORY)
   ) {
     console.log("[vidspeed] using normal playback for asmr");
     return true;
@@ -131,7 +142,7 @@ function getVideoMetadata(
     videoId: expectedVideoId,
     title: videoDetails.title ?? null,
     description: videoDetails.shortDescription ?? null,
-    keywords: videoDetails.keywords ?? null,
+    keywords: getVideoMetadataKeywords(videoDetails.keywords),
     author: videoDetails.author ?? null,
     category:
       playerResponse?.microformat?.playerMicroformatRenderer?.category ?? null,
@@ -142,9 +153,8 @@ function getVideoMetadata(
  * Logs the metadata so it can be monitored when deciding on new rules.
  */
 function logVideoMetadata(metadata: YouTubeVideoMetadata): void {
-  const keywords = Array.isArray(metadata.keywords)
-    ? metadata.keywords.join(", ")
-    : String(metadata.keywords);
+  const keywords =
+    metadata.keywords == null ? "" : Array.from(metadata.keywords).join(", ");
 
   console.group(`[vidspeed] YouTube video ${metadata.videoId} metadata`);
   console.log(`title:       ${String(metadata.title)}`);
@@ -153,6 +163,36 @@ function logVideoMetadata(metadata: YouTubeVideoMetadata): void {
   console.log(`keywords:    ${keywords}`);
   console.log(`description: ${String(metadata.description)}`);
   console.groupEnd();
+}
+
+/**
+ * Return a copy of the keywords, as a Set for convenience.
+ *
+ * Since the keywords come from another realm (e.g. page data),
+ * avoid using keywords.map to avoid sending data to the page
+ * realm, which throws an error:
+ *   Error: Permission denied to object
+ *
+ * This instead returns a Set, so callers can use the standard Set methods.
+ */
+function getVideoMetadataKeywords(
+  metadataKeywords?: string[],
+): Set<string> | null {
+  if (Array.isArray(metadataKeywords)) {
+    const copiedMetadataKeywords = [];
+    for (const metadataKeyword of metadataKeywords) {
+      copiedMetadataKeywords.push(metadataKeyword.toLowerCase());
+    }
+    return new Set(copiedMetadataKeywords);
+  }
+  return null;
+}
+
+function containsMusicKeywords(metadataKeywords: Set<string> | null): boolean {
+  if (metadataKeywords == null) {
+    return false;
+  }
+  return !MUSIC_KEYWORDS.isDisjointFrom(metadataKeywords);
 }
 
 export { isYouTubeNormalSpeedVideo };
