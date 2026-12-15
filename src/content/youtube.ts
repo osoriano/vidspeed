@@ -75,14 +75,22 @@ function isYouTubeNormalSpeedVideo(videoElement: HTMLVideoElement): boolean {
     return false;
   }
   logVideoMetadata(metadata);
-  if (metadata.category === MUSIC_CATEGORY) {
+  if (
+    metadata.category === MUSIC_CATEGORY ||
+    metadata.keywords?.some(
+      (keyword) => keyword.toLowerCase() === MUSIC_CATEGORY.toLowerCase(),
+    )
+  ) {
     console.log("[vidspeed] using normal playback for music");
     return true;
   }
 
   if (
     metadata.author?.toLowerCase().includes(ASMR_CATEGORY) ||
-    metadata.title?.toLowerCase().includes(ASMR_CATEGORY)
+    metadata.title?.toLowerCase().includes(ASMR_CATEGORY) ||
+    metadata.keywords?.some(
+      (keyword) => keyword.toLowerCase() === ASMR_CATEGORY,
+    )
   ) {
     console.log("[vidspeed] using normal playback for asmr");
     return true;
