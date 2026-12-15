@@ -22,6 +22,7 @@ export default defineConfig({
   build: {
     outDir: projectPath("./dist/content"),
     emptyOutDir: true,
+    minify: false,
     // For options, see: https://vite.dev/guide/build#library-mode
     lib: {
       entry: projectPath("./src/content/content.ts"),
