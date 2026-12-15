@@ -25,6 +25,7 @@ export default defineConfig({
   build: {
     outDir: projectPath("./dist/popup"),
     emptyOutDir: true,
+    minify: false,
     rolldownOptions: {
       input: projectPath("./src/popup/popup.html"),
     },
